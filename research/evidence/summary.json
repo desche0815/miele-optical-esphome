@@ -1,0 +1,15 @@
+{
+  "wash_dry_rows": 2685,
+  "rest_difference_59s": 2401,
+  "lint_rows": 95,
+  "lint_max_water": 1930,
+  "motor_rows": 88,
+  "motor_marks": 15,
+  "motor_comparable": 45,
+  "motor_matches": 45,
+  "motor_raw_counts": {
+    "10": 67,
+    "2": 19,
+    "14": 2
+  }
+}

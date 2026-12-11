@@ -1,0 +1,8 @@
+type: custom:miele-digital-twin-card
+animate: true
+# Optional overrides: uncomment and replace with your actual HA entity IDs.
+# entities:
+#   remaining: sensor.miele_restlaufzeit_sekunden
+#   motor: binary_sensor.miele_trommelbewegung_kandidat
+#   phase: sensor.miele_programmstatus_kandidat
+#   door: binary_sensor.miele_tur
