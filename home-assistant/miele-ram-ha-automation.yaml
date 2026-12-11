@@ -1,0 +1,19 @@
+alias: Miele RAM CSV speichern
+mode: queued
+max: 100
+triggers:
+  - trigger: event
+    event_type: esphome.miele_ram_batch
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.rows is defined and trigger.event.data.rows is string and trigger.event.data.rows | length > 0 }}"
+actions:
+  - action: notify.send_message
+    target:
+      entity_id: notify.miele_ram_log
+    data:
+      message: >-
+        {%- set stamp = as_local(trigger.event.time_fired).isoformat() -%}
+        {%- for line in trigger.event.data.rows.splitlines() if line -%}
+          {{ stamp }};{{ line }}{{ '\n' if not loop.last else '' }}
+        {%- endfor -%}
