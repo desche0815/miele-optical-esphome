@@ -6,9 +6,11 @@ Local, read-only monitoring of a legacy Miele washer-dryer via its diagnostic in
 
 **Experimental release candidate:** firmware V20.6 / card V1.14. One tested unit: WT 2790 WPM Edition 111, ID 2243 / 0x08C3. Not an official Miele project, not a general compatibility claim, no appliance control or memory writes. The final distribution security settings are not yet hardware-tested. UI labels are German.
 
-<img src="assets/digital-twin-v1.12-preview.png" alt="Digital Twin V1.12 preview with simulated main wash foam and teddy bear" width="310">
+<img src="assets/miele-digital-twin-preview.gif" alt="Animated Digital Twin demonstration with simulated laundry and teddy bear" width="310">
 
-*Earlier actual card preview (V1.12, simulated inputs); V1.14 adds anti-crease and lint-rinse logic.*
+*Screen recording of the earlier V1.13 card; the current release is V1.14.*
+
+[Watch the MP4 preview (20 seconds)](assets/miele-digital-twin-preview.mp4) · [Earlier static preview (V1.12)](assets/digital-twin-v1.12-preview.png)
 
 ## Features
 

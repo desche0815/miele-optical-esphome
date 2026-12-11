@@ -6,9 +6,11 @@ Lokale, lesende Überwachung eines älteren Miele-Waschtrockners über seine Dia
 
 **Experimenteller Veröffentlichungskandidat:** Firmware V20.6 und Karte V1.14. Bisher ein Gerät: WT 2790 WPM Edition 111, Software-ID 2243 / 0x08C3. Keine allgemeine Kompatibilitätszusage, keine Fernsteuerung, keine Schreibbefehle für Gerätespeicher. Die Sicherheitsanpassungen der Veröffentlichung sind noch nicht am Gerät getestet.
 
-<img src="assets/digital-twin-v1.12-preview.png" alt="Karte V1.12 mit Schaum und Teddy, simulierte Daten" width="310">
+<img src="assets/miele-digital-twin-preview.gif" alt="Animierte Digital-Twin-Vorschau mit simulierter Wäsche und Teddy" width="310">
 
-*Vorschau der früheren echten Karte V1.12 mit simulierten Daten; V1.14 ergänzt Knitterschutz und Flusenspülen.*
+*Bildschirmaufnahme der früheren Karte V1.13; aktueller Entwicklungsstand ist V1.14.*
+
+[MP4-Vorschau ansehen (20 Sekunden)](assets/miele-digital-twin-preview.mp4) · [Statisches Vorschaubild (V1.12)](assets/digital-twin-v1.12-preview.png)
 
 ## Funktionen
 
