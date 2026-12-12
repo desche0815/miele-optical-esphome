@@ -2,6 +2,127 @@
 
 Addresses/masks are hexadecimal; numeric decoded values are decimal unless prefixed `0x`. Multi-byte values are little-endian. **Observed** means consistent with owner observations on this unit; **correlated** means empirical signal, not independently calibrated; **candidate** means uncertain. These are not manufacturer specifications and must not be copied blindly to other software IDs. Firmware baseline: V20.6. Research notes updated 2026-12-12, including experimental fields not yet implemented in firmware. See [evidence](evidence/README.md) for the published measurement excerpts. Later observations below are reported from owner-side log analysis; their underlying full logs are not included in this repository.
 
+## Quick reference / Kompakte Gesamtübersicht
+
+This overview includes both independent bit flags and numeric fields. **O** = observed, **C** = correlated, **?** = candidate, **—** = unresolved. Numeric codes are not independent switches. For multi-byte fields the starting address is shown first.
+
+| Address (hex) | Field / Funktion | Type | Decoding / known values | Status |
+|---|---|---|---|---|
+| 03C6–C7 | Pressure / Druck | u16 LE | Raw measurement | C |
+| 03C8–C9 | Temperature-related measurement | u16 LE | Raw | ? |
+| 03CC–CD | NTC-like temperature | u16 LE | Decreases with heating | C |
+| 03CE–CF | Additional measurement | u16 LE | Unknown unit | — |
+| 075A–5B | Possible copy of 03C8 | u16 LE | Raw | C |
+| 077A–0783 | Motor search area | raw | Actual speed/direction unresolved | — |
+| 0789 | Door / Tür | u8 | 00 open, 01 closed (hex) | O |
+| 125D | Wash temperature? | u8 | 71, 34, 34 decimal in three dumps | ? |
+| 25B5 | Additional temperature? | u8 | 45, 13, 13 decimal in three dumps | ? |
+| 30E0 | Drying status | u8 code | 00, 01, 05, 06 hex; mask 04 correlates with drying | C |
+| 30E2 | Drying subphase | u8 code | 30 cooling, 33/36 drying (decimal) | C |
+| 30E4 / 311C | Dry-related state | u8 each | Not confirmed actuator feedback | ? |
+| 30E5 | Drying temperature? | u8 | Approx. 31–73 decimal during drying | ? |
+| 30E6–E7 | Alternative remaining time | u16 LE | Seconds; can remain 60 at lint-rinse end | O |
+| 311D–311E | Wash/rinse context | u8 each | 00/00 vs 90/33 hex in cotton cycle | C |
+| 32D5 | Pump and door flags | bitmap | B1 pump; B0 door-related | C |
+| 32D7 | Inlet parameter | u8 | 0–50 decimal | ? |
+| 32D8 | Inlet flag | bitmap | B0 inlet request/activity | C |
+| 32DA–DB | Inlet timer? | u16 LE | 6250/12500 decimal base values | ? |
+| 32DC–DD | Water level | u16 LE | Raw, no physical unit | C |
+| 32E0–E1 | Second water reading | u16 LE | Usually matches 32DC | C |
+| 32F0 | Water diverter / Wasserweiche | u8 code | 00–05 hex, see code table below | ? |
+| 32F1 | Inlet enable? | bitmap | B0 candidate | ? |
+| 32F2 | Wash/rinse context | u8 | 1F vs 28 hex in cotton cycle | C |
+| 32F4 | Counter? | u8 | Inlet-related candidate | ? |
+| 334A–4B | Remaining time | u16 LE | Seconds, primary register | O |
+| 334D | Program state | u8 code | See phase table below | C |
+| 334E | Motor flags | bitmap | B3 activity; B2 transition? | C / ? |
+| 3350 | Program selection / Programmvorwahl | u8 code | See complete rotary selector table below | O |
+| 3351 | Selected wash temperature | u8 | °C; 0 cold | O |
+| 3352 | Selected spin speed | u8 | Value ×10 rpm; not actual speed | O |
+| 3353 | Wash options | bitmap | See bit matrix | O |
+| 3354 | Additional options | bitmap | See bit matrix | O |
+| 3357 | Soak duration | u8 | Value ×5 min | O |
+| 335A | Drying selection mode | u8 code | 01 stage, 03 timed (hex) | O |
+| 335B | Drying stage | u8 code | See drying stage table below | O / ? |
+| 335C | Timed drying duration | u8 | Minutes | O |
+| 335D | Operating mode | u8 code | 01 wash+dry, 02 dry, 03 wash (hex) | O |
+| 3362–3364 | Stains | bitmap | 22 mappings; see bit matrix | O / mixed |
+| 3368 | Load class | u8 | 1–4 candidate | ? |
+| 336A / 336E | Program subphases | u8 each | See phase table below | C |
+| 3370–3371 | Phase duration? | u16 LE | Seconds candidate | ? |
+| Unknown | Start delay / Startzeitvorwahl | — | Not yet identified; distinct from rotary program selection | — |
+
+## Program selection / Programmvorwahl (3350)
+
+The entire byte is a program code, not eight separate flags. Codes are hexadecimal.
+
+| Code | German display | English description |
+|---|---|---|
+| 01, 02 | Baumwolle | Cottons |
+| 03 | Pflegeleicht | Minimum iron |
+| 18 | Jeans | Denim |
+| 08 | Wolle | Woollens |
+| 31 | Express 20 | Express 20 |
+| 17 | Oberhemden | Shirts |
+| 1F | Automatic plus | Automatic plus |
+| 30 | Flusen ausspülen | Rinse out fluff/lint |
+| 15 | Pumpen/Schleudern | Drain/spin |
+| 4C | Auffrischen | Freshen up |
+| 2F | Glätten bügelleicht | Smoothing |
+| 2E | Lüften warm | Warm airing |
+
+## Drying selection / Trocknungswahl
+
+| Address | Code (hex) | Meaning / Bedeutung | Status |
+|---|---|---|---|
+| 335A | 01 | Stage selection / Stufenwahl | O |
+| 335A | 03 | Timed drying / Zeitwahl | O |
+| 335B | 00 | Extratrocken / Extra dry | ? |
+| 335B | 01 | Schranktrocken+ / Cupboard dry+ | ? |
+| 335B | 02 | Schranktrocken / Cupboard dry | ? |
+| 335B | 03 | Bügelfeucht, one drop / Iron dry | ? |
+| 335B | 04 | Bügelfeucht, two drops / Iron dry | ? |
+| 335B | 05 | Mangelfeucht / Machine iron dry | O |
+| 335B | 06 | Glätten+ / Smoothing+ | O |
+
+Stage meanings only apply when 335A=01. For timed drying (335A=03) read 335C in minutes.
+
+## Operating mode / Betriebsart (335D)
+
+| Code (hex) | Meaning |
+|---|---|
+| 01 | Waschen & Trocknen / Wash & dry |
+| 02 | Trocknen / Dry |
+| 03 | Waschen / Wash |
+
+## Program phases / Programmphasen
+
+V20.6 applies these only after a completed scan with required inputs. These are empirical combinations, not a complete device state machine.
+
+| 334D | 336A | 336E | 30E2 | Interpretation |
+|---:|---:|---:|---|---|
+| 2 or 3 | 0 | any | 0 | Ready/program selection |
+| 5 | 4 | 50 | any | Start |
+| 5 | 12 | 110 | any | Fill (wash/rinse context) |
+| 5 | 16 | 120 | any | Wash or rinse |
+| 5 | 19 | 130 | any | Main wash continuation if context matches |
+| 5 | 32 | 210 | any | Drain |
+| 5 | 36 | 210 | any | Transition to spin |
+| 5 | 36 | 230 | any | Spin |
+| 17 | 38 | 230 | 0,1,3 with remaining >0 | Transition to dry |
+| 17 | 38 | 230 | 32–36 | Drying (33/36 repeatedly observed) |
+| 17 | 38 | 230 | 30 | Cooling |
+
+Cotton context: `32F2=31, 311D=0, 311E=0` = main wash; `32F2=40, 311D=144, 311E=51` = rinse (all decimal). Otherwise generic wash/fill label. These signatures may not generalize.
+
+Priority exceptions:
+
+- program `0x30` + 334D=17 + remaining >0: lint rinse, not drying; 334D=8 + remaining=0: finished. Owner confirmed actual finished display. 334D=8 not yet generalized to other programs.
+- 30E2=1 + remaining=0: finished or anti-crease. With closed door and recently active 334E bit 3, label anti-crease. After 30 s without the bit, or door open, clear heuristic. It is not a confirmed anti-crease register. Before the first detected movement it may say finished.
+- Other combinations: unknown or generic wash. Do not treat 334D=17 alone as drying.
+
+## Detailed register map / Detaillierte Registerkarte
+
 | Address | Encoding | Meaning / Bedeutung | Confidence |
 |---|---|---|---|
 | 0789 | u8: 0 open, 1 closed | Door / Tür (HA ON=open) | observed |
@@ -104,17 +225,20 @@ The stain rows use the mappings above (some less independently validated). For 3
 | 32D7 | 0–50 decimal | Inlet-related numeric parameter, not a decoded valve bitmap |
 | 30E5 | 0 during washing, approximately 31–73 during drying | Potential temperature in °C, uncalibrated |
 
-### Water diverter / Wasserweiche (32F0)
+## Water diverter / Wasserweichenposition (32F0)
 
-| Code | WT2790 research status |
-|---|---|
-| 00 | Unknown; rest/transition possible |
-| 01 | Route not established |
-| 02 | Direct fill candidate; observed during filling in lint rinse |
-| 03 | Route not established; observed during main wash and rinse |
-| 04 | Softener compartment candidate; observed during final rinse |
-| 05 | Possible cleaning route; observed with drain pump active in lint rinse |
-| 06–07 | Not yet reported |
+Numeric code, not independent valve flags. Bits 0–2 are sufficient for the observed codes; the function of bits 3–7 is unassigned.
+
+| Code (hex) | Binary B7…B0 | WT2790 research status |
+|---|---|---|
+| 00 | 00000000 | Unknown; rest/transition possible |
+| 01 | 00000001 | Route not established |
+| 02 | 00000010 | Direct fill candidate; observed during filling in lint rinse |
+| 03 | 00000011 | Route not established; observed during main wash and rinse |
+| 04 | 00000100 | Softener compartment candidate; observed during final rinse |
+| 05 | 00000101 | Possible cleaning route; observed with drain pump active in lint rinse |
+| 06 | 00000110 | Not yet reported |
+| 07 | 00000111 | Not yet reported |
 
 The [FreeMDU ID 2088 implementation](https://github.com/medusalix/FreeMDU/blob/master/protocol/src/device/id2088.rs) defines a different device's diverter code at 024B (00 unknown, 01 door glass, 02 prewash, 03 main wash, 04 softener). This is a useful comparison, **not** a confirmed mapping for software ID 0x08C3. In particular, our direct-fill hypothesis for code 02 conflicts with that other device's definition and needs a visual test.
 
